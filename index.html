@@ -1,0 +1,1855 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Sebuah Kado Kecil untuk Ty</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --bg: #fff8f3;
+      --bg-warm: #f9eee6;
+      --card: #ffffff;
+      --text: #3d2c2e;
+      --muted: #826a6d;
+      --primary: #c95b72;
+      --primary-soft: #f5d8de;
+      --accent: #7c9885;
+      --gold: #d4a373;
+      --shadow: 0 18px 45px rgba(92, 56, 62, 0.11);
+      --radius: 24px;
+      --serif: "Cormorant Garamond", Georgia, serif;
+      --sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background:
+        radial-gradient(circle at 12% 14%, #fde7ec 0%, transparent 45%),
+        radial-gradient(circle at 88% 82%, #e8f0e8 0%, transparent 45%),
+        var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      overflow-x: hidden;
+    }
+
+    body {
+      display: flex;
+      justify-content: center;
+      min-height: 100dvh;
+    }
+
+    /* Kelopak bunga melayang lembut di latar belakang */
+    .petals-bg {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 0;
+    }
+
+    .bg-petal {
+      position: absolute;
+      top: -10%;
+      width: 14px;
+      height: 18px;
+      background: rgba(232, 141, 158, 0.35);
+      border-radius: 80% 10% 80% 10%;
+      animation: petalFall linear infinite;
+    }
+
+    @keyframes petalFall {
+      0% { transform: translateY(0) translateX(0) rotate(0deg); opacity: 0; }
+      15% { opacity: 0.85; }
+      85% { opacity: 0.65; }
+      100% { transform: translateY(115vh) translateX(40px) rotate(320deg); opacity: 0; }
+    }
+
+    /* Frame utama mobile-first */
+    .app {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 460px;
+      min-height: 100dvh;
+      padding: 18px 18px 34px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Top bar saat sudah terbuka */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.4s ease;
+    }
+
+    .topbar.visible {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .step-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.85);
+      border: 1px solid rgba(201, 91, 114, 0.16);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      backdrop-filter: blur(8px);
+    }
+
+    .step-dots {
+      display: flex;
+      gap: 4px;
+    }
+
+    .step-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+      background: #e9d3d7;
+      transition: all 0.3s ease;
+    }
+
+    .step-dot.active {
+      width: 16px;
+      background: var(--primary);
+    }
+
+    .step-dot.done {
+      background: var(--accent);
+    }
+
+    .music-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      border: 1px solid rgba(201, 91, 114, 0.2);
+      background: rgba(255, 255, 255, 0.9);
+      color: var(--primary);
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      font-size: 16px;
+      box-shadow: 0 6px 16px rgba(61, 44, 46, 0.08);
+      transition: transform 0.2s ease;
+    }
+
+    .music-btn.playing {
+      animation: pulseSpin 4s linear infinite;
+      background: var(--primary);
+      color: #fff;
+    }
+
+    @keyframes pulseSpin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    /* Scene Container */
+    .scene {
+      display: none;
+      flex: 1;
+      flex-direction: column;
+      justify-content: center;
+      animation: sceneIn 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .scene.active {
+      display: flex;
+    }
+
+    @keyframes sceneIn {
+      from { opacity: 0; transform: translateY(18px) scale(0.985); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .card {
+      background: rgba(255, 255, 255, 0.9);
+      border: 1px solid rgba(255, 255, 255, 0.95);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 26px 22px;
+      backdrop-filter: blur(12px);
+    }
+
+    .eyebrow {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--primary);
+      margin-bottom: 6px;
+    }
+
+    h1, h2 {
+      font-family: var(--serif);
+      margin: 0 0 8px;
+      line-height: 1.15;
+      color: var(--text);
+    }
+
+    h1 { font-size: 34px; font-weight: 700; }
+    h2 { font-size: 30px; font-weight: 700; }
+
+    .subtitle {
+      margin: 0 0 18px;
+      font-size: 14px;
+      line-height: 1.6;
+      color: var(--muted);
+    }
+
+    .btn {
+      width: 100%;
+      border: none;
+      border-radius: 999px;
+      padding: 14px 20px;
+      font-family: var(--sans);
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: transform 0.16s ease, box-shadow 0.2s ease, background 0.2s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #d86e84, #be4d66);
+      color: #fff;
+      box-shadow: 0 10px 24px rgba(190, 77, 102, 0.3);
+    }
+
+    .btn-soft {
+      background: #f6eaed;
+      color: var(--text);
+    }
+
+    .btn-outline {
+      background: transparent;
+      border: 1px solid rgba(61, 44, 46, 0.16);
+      color: var(--muted);
+    }
+
+    /* ============ SCENE 0: LOCK SCREEN ============ */
+    .lock-card {
+      text-align: center;
+      padding: 32px 22px 26px;
+    }
+
+    .lock-badge {
+      width: 66px;
+      height: 66px;
+      margin: 0 auto 14px;
+      border-radius: 50%;
+      background: linear-gradient(145deg, #fde4e9, #f9d0d9);
+      display: grid;
+      place-items: center;
+      box-shadow: inset 0 2px 6px rgba(255, 255, 255, 0.8), 0 8px 20px rgba(201, 91, 114, 0.16);
+    }
+
+    .pin-dots {
+      display: flex;
+      justify-content: center;
+      gap: 14px;
+      margin: 18px 0 10px;
+    }
+
+    .pin-dot {
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      border: 2px solid #d7aeb6;
+      background: transparent;
+      transition: all 0.2s ease;
+    }
+
+    .pin-dot.filled {
+      background: var(--primary);
+      border-color: var(--primary);
+      transform: scale(1.12);
+    }
+
+    .pin-dots.shake {
+      animation: shake 0.38s ease;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-8px); }
+      40% { transform: translateX(8px); }
+      60% { transform: translateX(-6px); }
+      80% { transform: translateX(6px); }
+    }
+
+    .pin-hint {
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 20px;
+      min-height: 18px;
+    }
+
+    .pin-hint.error {
+      color: #c23b4e;
+      font-weight: 600;
+    }
+
+    .keypad {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      max-width: 268px;
+      margin: 0 auto;
+    }
+
+    .key-btn {
+      height: 54px;
+      border: 1px solid rgba(201, 91, 114, 0.12);
+      border-radius: 16px;
+      background: #fffaf7;
+      color: var(--text);
+      font-family: var(--sans);
+      font-size: 20px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease, transform 0.12s ease;
+    }
+
+    .key-btn:active {
+      background: var(--primary-soft);
+      transform: scale(0.94);
+    }
+
+    .key-btn.ghost {
+      background: transparent;
+      border-color: transparent;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    /* ============ SCENE 1: BLOOMING INTRO ============ */
+    .bloom-card {
+      text-align: center;
+      padding: 34px 24px 28px;
+    }
+
+    .bloom-stage {
+      width: 210px;
+      height: 210px;
+      margin: 0 auto 12px;
+      display: grid;
+      place-items: center;
+    }
+
+    .bloom-petal {
+      transform-origin: 100px 100px;
+      opacity: 0;
+      transform: scale(0.15);
+    }
+
+    .scene.active .bloom-petal {
+      animation: petalBloom 1.1s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .bloom-center {
+      transform-origin: 100px 100px;
+      opacity: 0;
+      transform: scale(0);
+    }
+
+    .scene.active .bloom-center {
+      animation: centerPop 0.7s cubic-bezier(0.34, 1.56, 0.64, 1) 0.75s forwards;
+    }
+
+    @keyframes petalBloom {
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    @keyframes centerPop {
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    .fade-up {
+      opacity: 0;
+      transform: translateY(14px);
+    }
+
+    .scene.active .fade-up {
+      animation: fadeUp 0.7s ease forwards;
+    }
+
+    .delay-1 { animation-delay: 0.7s !important; }
+    .delay-2 { animation-delay: 1.05s !important; }
+    .delay-3 { animation-delay: 1.35s !important; }
+
+    @keyframes fadeUp {
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ============ SCENE 2: ENVELOPE & LETTER ============ */
+    .envelope-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin: 12px 0 18px;
+    }
+
+    .envelope {
+      position: relative;
+      width: 260px;
+      height: 168px;
+      cursor: pointer;
+      perspective: 800px;
+    }
+
+    .env-back {
+      position: absolute;
+      inset: 0;
+      background: #f3dce0;
+      border-radius: 14px;
+      box-shadow: 0 14px 30px rgba(105, 58, 67, 0.14);
+    }
+
+    .env-paper {
+      position: absolute;
+      left: 14px;
+      right: 14px;
+      bottom: 12px;
+      height: 120px;
+      background: #fffdfb;
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+      font-family: var(--serif);
+      font-size: 20px;
+      font-style: italic;
+      color: var(--primary);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
+      transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.25s;
+      z-index: 2;
+    }
+
+    .env-front {
+      position: absolute;
+      inset: 0;
+      z-index: 3;
+      pointer-events: none;
+    }
+
+    .env-flap {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 98px;
+      transform-origin: top center;
+      transition: transform 0.55s cubic-bezier(0.4, 0, 0.2, 1);
+      z-index: 4;
+    }
+
+    .env-seal {
+      position: absolute;
+      left: 50%;
+      top: 72px;
+      transform: translate(-50%, -50%);
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: linear-gradient(145deg, #c95b72, #a83d55);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-size: 18px;
+      z-index: 5;
+      box-shadow: 0 6px 14px rgba(168, 61, 85, 0.35);
+      transition: opacity 0.3s ease, transform 0.3s ease;
+    }
+
+    .envelope.open .env-flap {
+      transform: rotateX(175deg);
+      z-index: 1;
+    }
+
+    .envelope.open .env-seal {
+      opacity: 0;
+      transform: translate(-50%, -50%) scale(0.5);
+    }
+
+    .envelope.open .env-paper {
+      transform: translateY(-56px);
+    }
+
+    .letter-box {
+      display: none;
+      background: #fffdfb;
+      border: 1px solid #f0dfe2;
+      border-radius: 18px;
+      padding: 20px 18px;
+      margin-bottom: 18px;
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.8);
+      animation: sceneIn 0.5s ease forwards;
+    }
+
+    .letter-box.show {
+      display: block;
+    }
+
+    .letter-greeting {
+      font-family: var(--serif);
+      font-size: 26px;
+      font-style: italic;
+      color: var(--primary);
+      margin: 0 0 10px;
+    }
+
+    .letter-text p {
+      font-size: 14px;
+      line-height: 1.72;
+      margin: 0 0 11px;
+      color: var(--text);
+    }
+
+    .letter-sign {
+      font-family: var(--serif);
+      font-size: 21px;
+      font-weight: 600;
+      text-align: right;
+      margin-top: 12px;
+      color: var(--text);
+    }
+
+    /* ============ SCENE 3: POLAROID GALLERY ============ */
+    .polaroid-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+      margin: 6px 0 20px;
+    }
+
+    .polaroid {
+      background: #fff;
+      padding: 8px 8px 14px;
+      border-radius: 8px;
+      box-shadow: 0 10px 24px rgba(61, 44, 46, 0.12);
+      cursor: pointer;
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .polaroid:nth-child(odd) { transform: rotate(-2.2deg); }
+    .polaroid:nth-child(even) { transform: rotate(2.1deg); }
+    .polaroid:hover, .polaroid:active {
+      transform: rotate(0deg) scale(1.03);
+      box-shadow: 0 14px 28px rgba(61, 44, 46, 0.18);
+    }
+
+    .polaroid-photo {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 4 / 5;
+      border-radius: 4px;
+      overflow: hidden;
+      background: linear-gradient(155deg, #fbe5e9, #f5e6d8);
+      display: grid;
+      place-items: center;
+      margin-bottom: 8px;
+    }
+
+    .polaroid-photo img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .photo-placeholder {
+      text-align: center;
+      padding: 12px;
+      color: #9e7e82;
+      font-size: 11px;
+      line-height: 1.4;
+    }
+
+    .photo-placeholder span {
+      display: block;
+      font-size: 24px;
+      margin-bottom: 4px;
+    }
+
+    .polaroid-cap {
+      font-family: var(--serif);
+      font-size: 15px;
+      font-weight: 600;
+      text-align: center;
+      line-height: 1.2;
+      color: var(--text);
+    }
+
+    .polaroid-date {
+      font-size: 10px;
+      text-align: center;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    /* ============ SCENE 4: BOUQUET BUILDER ============ */
+    .bouquet-card {
+      padding: 20px 16px 22px;
+    }
+
+    .wrap-swatches {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin: 10px 0 12px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .swatch-group {
+      display: flex;
+      gap: 7px;
+    }
+
+    .swatch {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: 2px solid #fff;
+      box-shadow: 0 0 0 1px rgba(61, 44, 46, 0.2);
+      cursor: pointer;
+      transition: transform 0.15s ease;
+    }
+
+    .swatch.active {
+      box-shadow: 0 0 0 2px var(--primary);
+      transform: scale(1.12);
+    }
+
+    .bouquet-stage {
+      --wrap-outer: #d9b99b;
+      --wrap-inner: #edd5be;
+      --ribbon: #c95b72;
+      position: relative;
+      width: 100%;
+      max-width: 340px;
+      aspect-ratio: 4 / 4.8;
+      margin: 0 auto 12px;
+      border-radius: 20px;
+      background:
+        radial-gradient(circle at 50% 42%, #ffffff 0%, #fbf3ed 72%, #f4e6dc 100%);
+      border: 1px solid rgba(201, 91, 114, 0.14);
+      overflow: hidden;
+      user-select: none;
+    }
+
+    .bouquet-empty-hint {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 0 28px 90px;
+      font-size: 13px;
+      color: #a48a8d;
+      pointer-events: none;
+      z-index: 4;
+      transition: opacity 0.25s ease;
+    }
+
+    .bouquet-empty-hint.hidden {
+      opacity: 0;
+    }
+
+    .bouquet-wrap-back,
+    .bouquet-wrap-front {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      pointer-events: none;
+    }
+
+    .bouquet-wrap-back {
+      height: 58%;
+      z-index: 1;
+    }
+
+    .bouquet-flowers {
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+    }
+
+    .bouquet-wrap-front {
+      height: 46%;
+      z-index: 3;
+    }
+
+    .placed-flower {
+      position: absolute;
+      width: 28%;
+      aspect-ratio: 100 / 165;
+      transform: translate(-50%, -50%) rotate(0deg) scale(1);
+      transform-origin: 50% 62%;
+      cursor: grab;
+      touch-action: none;
+      filter: drop-shadow(0 5px 8px rgba(72, 42, 48, 0.14));
+    }
+
+    .placed-flower:active {
+      cursor: grabbing;
+    }
+
+    .placed-flower.selected {
+      filter: drop-shadow(0 0 8px rgba(201, 91, 114, 0.55));
+    }
+
+    .placed-flower svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+      pointer-events: none;
+    }
+
+    /* Toolbar edit bunga yang sedang dipilih */
+    .flower-tools {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 36px;
+      margin-bottom: 10px;
+      opacity: 0.4;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+
+    .flower-tools.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .tool-btn {
+      height: 32px;
+      padding: 0 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(61, 44, 46, 0.14);
+      background: #fff;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    .tool-btn.danger {
+      color: #c23b4e;
+      border-color: rgba(194, 59, 78, 0.25);
+    }
+
+    /* Pilihan bunga */
+    .tray-title {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .flower-tray {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .tray-item {
+      border: 1px solid rgba(201, 91, 114, 0.16);
+      background: #fffaf7;
+      border-radius: 14px;
+      padding: 8px 6px 7px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      transition: transform 0.15s ease, background 0.15s ease;
+    }
+
+    .tray-item:active {
+      transform: scale(0.95);
+      background: #fbe8ec;
+    }
+
+    .tray-item svg {
+      width: 38px;
+      height: 48px;
+    }
+
+    .tray-item span {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text);
+      text-align: center;
+    }
+
+    .btn-row {
+      display: grid;
+      grid-template-columns: 1fr 2fr;
+      gap: 8px;
+    }
+
+    /* ============ SCENE 5: CLOSING & REPLY ============ */
+    .final-bouquet-preview {
+      max-width: 240px;
+      margin: 8px auto 16px;
+      pointer-events: none;
+    }
+
+    .reply-area {
+      width: 100%;
+      min-height: 92px;
+      border-radius: 16px;
+      border: 1px solid #e7d1d5;
+      background: #fffaf7;
+      padding: 12px 14px;
+      font-family: var(--sans);
+      font-size: 14px;
+      color: var(--text);
+      resize: vertical;
+      margin-bottom: 12px;
+      outline: none;
+    }
+
+    .reply-area:focus {
+      border-color: var(--primary);
+      background: #fff;
+    }
+
+    .small-note {
+      text-align: center;
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 10px;
+      cursor: pointer;
+      text-decoration: underline;
+    }
+
+    /* Lightbox Foto */
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      background: rgba(34, 21, 24, 0.72);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 50;
+    }
+
+    .lightbox.open {
+      display: flex;
+      animation: fadeIn 0.2s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .lightbox-card {
+      width: 100%;
+      max-width: 360px;
+      background: #fff;
+      border-radius: 14px;
+      padding: 12px 12px 18px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+      text-align: center;
+    }
+
+    .lightbox-card .polaroid-photo {
+      aspect-ratio: 4 / 5;
+      margin-bottom: 12px;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 24px;
+      transform: translateX(-50%) translateY(20px);
+      background: rgba(61, 44, 46, 0.92);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 500;
+      padding: 10px 16px;
+      border-radius: 999px;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s ease;
+      z-index: 60;
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Latar belakang kelopak bunga jatuh -->
+  <div class="petals-bg" id="petals-bg"></div>
+
+  <!-- Audio latar (opsional: isi file mp3 di CONFIG.musicFile) -->
+  <audio id="bg-music" loop preload="auto"></audio>
+
+  <main class="app">
+    <!-- Top bar navigasi tipis -->
+    <header class="topbar" id="topbar">
+      <div class="step-pill">
+        <span id="step-label">Bunga mekar</span>
+        <div class="step-dots" id="step-dots"></div>
+      </div>
+      <button class="music-btn" id="music-btn" type="button" aria-label="Buka lagu di YouTube">♪</button>
+    </header>
+
+    <!-- ============ SCENE 0: KUNCI PIN ============ -->
+    <section class="scene active" data-scene="0">
+      <div class="card lock-card">
+        <div class="lock-badge">
+          <svg width="32" height="32" viewBox="0 0 24 24" fill="none">
+            <path d="M12 2C9.5 2 8 4 8 6.5V9H6.5C5.67 9 5 9.67 5 10.5V19C5 20.1 5.9 21 7 21H17C18.1 21 19 20.1 19 19V10.5C19 9.67 18.33 9 17.5 9H16V6.5C16 4 14.5 2 12 2ZM10 6.5C10 5.1 10.9 4 12 4C13.1 4 14 5.1 14 6.5V9H10V6.5Z" fill="#c95b72"/>
+          </svg>
+        </div>
+        <div class="eyebrow">Kunci kecil</div>
+        <h1 id="lock-title">Untuk Yaya</h1>
+        <p class="subtitle" id="lock-subtitle">Masukkan 6 digit kode rahasia buat membuka kadomu pelan-pelan.</p>
+
+        <div class="pin-dots" id="pin-dots">
+          <span class="pin-dot"></span>
+          <span class="pin-dot"></span>
+          <span class="pin-dot"></span>
+          <span class="pin-dot"></span>
+          <span class="pin-dot"></span>
+          <span class="pin-dot"></span>
+        </div>
+        <div class="pin-hint" id="pin-hint"></div>
+
+        <div class="keypad" id="keypad">
+          <button class="key-btn" data-key="1">1</button>
+          <button class="key-btn" data-key="2">2</button>
+          <button class="key-btn" data-key="3">3</button>
+          <button class="key-btn" data-key="4">4</button>
+          <button class="key-btn" data-key="5">5</button>
+          <button class="key-btn" data-key="6">6</button>
+          <button class="key-btn" data-key="7">7</button>
+          <button class="key-btn" data-key="8">8</button>
+          <button class="key-btn" data-key="9">9</button>
+          <button class="key-btn ghost" data-key="clear">Ulang</button>
+          <button class="key-btn" data-key="0">0</button>
+          <button class="key-btn ghost" data-key="back">⌫</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ SCENE 1: INTRO BUNGA MEKAR ============ -->
+    <section class="scene" data-scene="1">
+      <div class="card bloom-card">
+        <div class="bloom-stage">
+          <svg viewBox="0 0 200 200" width="210" height="210" aria-hidden="true">
+            <!-- Kelopak lapisan luar -->
+            <g class="bloom-petal" style="animation-delay:0.05s"><ellipse cx="100" cy="52" rx="26" ry="42" fill="#f6c1cc" transform="rotate(0 100 100)"/></g>
+            <g class="bloom-petal" style="animation-delay:0.12s"><ellipse cx="100" cy="52" rx="26" ry="42" fill="#f2b2c0" transform="rotate(45 100 100)"/></g>
+            <g class="bloom-petal" style="animation-delay:0.19s"><ellipse cx="100" cy="52" rx="26" ry="42" fill="#f6c1cc" transform="rotate(90 100 100)"/></g>
+            <g class="bloom-petal" style="animation-delay:0.26s"><ellipse cx="100" cy="52" rx="26" ry="42" fill="#f2b2c0" transform="rotate(135 100 100)"/></g>
+            <g class="bloom-petal" style="animation-delay:0.33s"><ellipse cx="100" cy="52" rx="26" ry="42" fill="#f6c1cc" transform="rotate(180 100 100)"/></g>
+            <g class="bloom-petal" style="animation-delay:0.40s"><ellipse cx="100" cy="52" rx="26" ry="42" fill="#f2b2c0" transform="rotate(225 100 100)"/></g>
+            <g class="bloom-petal" style="animation-delay:0.47s"><ellipse cx="100" cy="52" rx="26" ry="42" fill="#f6c1cc" transform="rotate(270 100 100)"/></g>
+            <g class="bloom-petal" style="animation-delay:0.54s"><ellipse cx="100" cy="52" rx="26" ry="42" fill="#f2b2c0" transform="rotate(315 100 100)"/></g>
+            <!-- Kelopak lapisan dalam -->
+            <g class="bloom-petal" style="animation-delay:0.45s"><ellipse cx="100" cy="64" rx="20" ry="30" fill="#e58ca0" transform="rotate(22 100 100)"/></g>
+            <g class="bloom-petal" style="animation-delay:0.52s"><ellipse cx="100" cy="64" rx="20" ry="30" fill="#dc7c92" transform="rotate(94 100 100)"/></g>
+            <g class="bloom-petal" style="animation-delay:0.59s"><ellipse cx="100" cy="64" rx="20" ry="30" fill="#e58ca0" transform="rotate(166 100 100)"/></g>
+            <g class="bloom-petal" style="animation-delay:0.66s"><ellipse cx="100" cy="64" rx="20" ry="30" fill="#dc7c92" transform="rotate(238 100 100)"/></g>
+            <g class="bloom-petal" style="animation-delay:0.73s"><ellipse cx="100" cy="64" rx="20" ry="30" fill="#e58ca0" transform="rotate(310 100 100)"/></g>
+            <!-- Inti bunga -->
+            <g class="bloom-center">
+              <circle cx="100" cy="100" r="21" fill="#f5d38f"/>
+              <circle cx="100" cy="100" r="14" fill="#e8b861"/>
+              <circle cx="94" cy="95" r="3" fill="#fff2cf"/>
+            </g>
+          </svg>
+        </div>
+
+        <div class="eyebrow fade-up delay-1" id="intro-eyebrow">Hai, Yaya</div>
+        <h1 class="fade-up delay-2" id="intro-title">Kado kecil yang mekar saat kamu buka.</h1>
+        <p class="subtitle fade-up delay-2" id="intro-subtitle">Baca pelan-pelan ya, nggak usah buru-buru. Di tiap bagiannya ada hal kecil yang aku siapin khusus buat kamu.</p>
+        <button class="btn btn-primary fade-up delay-3" type="button" onclick="goScene(2)">Buka pelan-pelan →</button>
+      </div>
+    </section>
+
+    <!-- ============ SCENE 2: AMPLOP & SURAT ============ -->
+    <section class="scene" data-scene="2">
+      <div class="card">
+        <div class="eyebrow">Cerita utama</div>
+        <h2>Ada surat kecil buatmu</h2>
+        <p class="subtitle" id="env-hint">Ketuk segel di amplop untuk membukanya.</p>
+
+        <div class="envelope-wrap" id="envelope-wrap">
+          <div class="envelope" id="envelope" role="button" tabindex="0" aria-label="Buka amplop surat">
+            <div class="env-back"></div>
+            <div class="env-paper">Untuk Yaya ♡</div>
+            <svg class="env-front" viewBox="0 0 260 168" preserveAspectRatio="none">
+              <polygon points="0,168 0,0 130,96" fill="#eed0d6"/>
+              <polygon points="260,168 260,0 130,96" fill="#e9c7ce"/>
+              <polygon points="0,168 130,86 260,168" fill="#f7e2e6"/>
+            </svg>
+            <svg class="env-flap" viewBox="0 0 260 98" preserveAspectRatio="none">
+              <polygon points="0,0 130,94 260,0" fill="#e7bcc5"/>
+            </svg>
+            <div class="env-seal">♡</div>
+          </div>
+        </div>
+
+        <div class="letter-box" id="letter-box">
+          <div class="letter-greeting" id="letter-greeting"></div>
+          <div class="letter-text" id="letter-text"></div>
+          <div class="letter-sign" id="letter-sign"></div>
+        </div>
+
+        <button class="btn btn-primary" id="to-gallery-btn" type="button" style="display:none;" onclick="goScene(3)">Lihat kenangan kita →</button>
+      </div>
+    </section>
+
+    <!-- ============ SCENE 3: GALERI POLAROID ============ -->
+    <section class="scene" data-scene="3">
+      <div class="card">
+        <div class="eyebrow">Hal kecil yang aku ingat</div>
+        <h2>Potongan momen bareng kamu</h2>
+        <p class="subtitle">Ketuk fotonya kalau mau lihat lebih dekat.</p>
+
+        <div class="polaroid-grid" id="polaroid-grid"></div>
+
+        <button class="btn btn-primary" type="button" onclick="goScene(4)">Rangkai buket buat kamu →</button>
+      </div>
+    </section>
+
+    <!-- ============ SCENE 4: RANGKAI BUKET DIGITAL ============ -->
+    <section class="scene" data-scene="4">
+      <div class="card bouquet-card">
+        <div class="eyebrow">Buket rangkaianmu</div>
+        <h2 style="font-size:27px;">Rangkai bunga sendiri, yuk</h2>
+        <p class="subtitle" style="margin-bottom:8px;">Ketuk bunga di bawah untuk menaruhnya, lalu geser pakai jari untuk atur posisinya.</p>
+
+        <div class="wrap-swatches">
+          <span>Warna kertas buket:</span>
+          <div class="swatch-group" id="swatch-group"></div>
+        </div>
+
+        <div class="bouquet-stage" id="bouquet-stage">
+          <div class="bouquet-empty-hint" id="bouquet-empty-hint">
+            Ketuk bunga di bawah untuk mulai merangkai buketmu ♡
+          </div>
+
+          <!-- Kertas belakang buket -->
+          <svg class="bouquet-wrap-back" viewBox="0 0 320 220" preserveAspectRatio="none" aria-hidden="true">
+            <polygon points="48,18 160,40 272,18 205,212 115,212" fill="var(--wrap-outer)"/>
+            <polygon points="74,26 160,44 246,26 196,204 124,204" fill="var(--wrap-inner)"/>
+          </svg>
+
+          <!-- Tempat bunga-bunga yang ditaruh -->
+          <div class="bouquet-flowers" id="bouquet-flowers"></div>
+
+          <!-- Kertas depan & pita buket -->
+          <svg class="bouquet-wrap-front" viewBox="0 0 320 175" preserveAspectRatio="none" aria-hidden="true">
+            <polygon points="56,28 160,74 160,174 118,174" fill="var(--wrap-outer)"/>
+            <polygon points="264,28 160,74 160,174 202,174" fill="var(--wrap-outer)" opacity="0.93"/>
+            <polygon points="84,48 160,82 236,48 198,174 122,174" fill="var(--wrap-inner)"/>
+            <!-- Pita -->
+            <path d="M126,118 Q160,129 194,118 L190,132 Q160,141 130,132 Z" fill="var(--ribbon)"/>
+            <path d="M156,125 C124,102 104,126 126,142 C139,151 154,136 158,128 Z" fill="var(--ribbon)" opacity="0.94"/>
+            <path d="M164,125 C196,102 216,126 194,142 C181,151 166,136 162,128 Z" fill="var(--ribbon)" opacity="0.94"/>
+            <path d="M154,130 L134,170 L146,166 L159,134 Z" fill="var(--ribbon)"/>
+            <path d="M166,130 L186,170 L174,166 L161,134 Z" fill="var(--ribbon)"/>
+            <ellipse cx="160" cy="127" rx="9" ry="7" fill="#fff" opacity="0.22"/>
+          </svg>
+        </div>
+
+        <!-- Tombol atur bunga yang lagi dipilih -->
+        <div class="flower-tools" id="flower-tools">
+          <button class="tool-btn" type="button" onclick="rotateSelected(-15)" title="Putar kiri">↺</button>
+          <button class="tool-btn" type="button" onclick="rotateSelected(15)" title="Putar kanan">↻</button>
+          <button class="tool-btn" type="button" onclick="scaleSelected(-0.12)" title="Perkecil">－</button>
+          <button class="tool-btn" type="button" onclick="scaleSelected(0.12)" title="Perbesar">＋</button>
+          <button class="tool-btn danger" type="button" onclick="deleteSelected()" title="Hapus bunga">Hapus</button>
+        </div>
+
+        <div class="tray-title">
+          <span>Pilih bunga:</span>
+          <span id="flower-count">0 tangkai</span>
+        </div>
+        <div class="flower-tray" id="flower-tray"></div>
+
+        <div class="btn-row">
+          <button class="btn btn-soft" type="button" onclick="resetBouquet()">↺ Ulangi</button>
+          <button class="btn btn-primary" type="button" onclick="finishBouquet()">Selesai & tutup →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ SCENE 5: PENUTUP & BALASAN ============ -->
+    <section class="scene" data-scene="5">
+      <div class="card" style="text-align:center;">
+        <div class="eyebrow">Buket penutup</div>
+        <h2 id="closing-title">Ini buket buat kamu, Yaya</h2>
+        <p class="subtitle" id="closing-subtitle" style="margin-bottom:6px;">Terima kasih udah buka kadonya sampai selesai.</p>
+
+        <div class="bouquet-stage final-bouquet-preview" id="final-bouquet-stage">
+          <svg class="bouquet-wrap-back" viewBox="0 0 320 220" preserveAspectRatio="none" aria-hidden="true">
+            <polygon points="48,18 160,40 272,18 205,212 115,212" fill="var(--wrap-outer)"/>
+            <polygon points="74,26 160,44 246,26 196,204 124,204" fill="var(--wrap-inner)"/>
+          </svg>
+          <div class="bouquet-flowers" id="final-bouquet-flowers"></div>
+          <svg class="bouquet-wrap-front" viewBox="0 0 320 175" preserveAspectRatio="none" aria-hidden="true">
+            <polygon points="56,28 160,74 160,174 118,174" fill="var(--wrap-outer)"/>
+            <polygon points="264,28 160,74 160,174 202,174" fill="var(--wrap-outer)" opacity="0.93"/>
+            <polygon points="84,48 160,82 236,48 198,174 122,174" fill="var(--wrap-inner)"/>
+            <path d="M126,118 Q160,129 194,118 L190,132 Q160,141 130,132 Z" fill="var(--ribbon)"/>
+            <path d="M156,125 C124,102 104,126 126,142 C139,151 154,136 158,128 Z" fill="var(--ribbon)" opacity="0.94"/>
+            <path d="M164,125 C196,102 216,126 194,142 C181,151 166,136 162,128 Z" fill="var(--ribbon)" opacity="0.94"/>
+            <path d="M154,130 L134,170 L146,166 L159,134 Z" fill="var(--ribbon)"/>
+            <path d="M166,130 L186,170 L174,166 L161,134 Z" fill="var(--ribbon)"/>
+          </svg>
+        </div>
+
+        <textarea class="reply-area" id="reply-input" placeholder="Tulis balasan kecil buat Wawah di sini..."></textarea>
+        <button class="btn btn-primary" type="button" onclick="sendWhatsApp()">Kirim balasan ke WhatsApp 💌</button>
+        <div class="small-note" onclick="goScene(1)">Buka ulang dari awal</div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Lightbox preview polaroid -->
+  <div class="lightbox" id="lightbox" onclick="closeLightbox()">
+    <div class="lightbox-card" onclick="event.stopPropagation()">
+      <div class="polaroid-photo" id="lb-media"></div>
+      <div class="polaroid-cap" id="lb-cap" style="font-size:19px;"></div>
+      <div class="polaroid-date" id="lb-date" style="font-size:12px; margin-bottom:14px;"></div>
+      <button class="btn btn-soft" type="button" onclick="closeLightbox()">Tutup</button>
+    </div>
+  </div>
+
+  <!-- Toast notifikasi ringan -->
+  <div class="toast" id="toast"></div>
+
+  <script>
+    /* ==============================================================
+       EDIT BAGIAN INI SAJA UNTUK PERSONALISASI KADO BUAT YAYA
+       ============================================================== */
+    const CONFIG = {
+      recipientName: "Yaya",
+      senderName: "Wawah",
+
+      // PIN pembuka berupa tanggal anniversary (ddmmyy)
+      pin: "070523",
+      pinHint: "Masukkan tanggal anniversary kalian.",
+
+      // Nomor WhatsApp tujuan (format 628xxx tanpa +, spasi, atau strip)
+      waNumber: "62895331248206",
+
+      // Musik lokal opsional; gunakan hanya audio yang boleh dibagikan.
+      musicFile: "",
+      musicUrl: "https://youtu.be/Jnq9wPDoDKg?si=CfdyX5cY5IXjQc7R",
+
+      // Teks halaman intro
+      introEyebrow: "Happy 20th Birthday, Yaya!",
+      introTitle: "Kado kecil buat hari spesialmu yang ke-20.",
+      introSubtitle: "Baca pelan-pelan ya yaya cantik. Di setiap bagiannya ada hal kecil yang aku siapin buat nemenin kamu di hari spesialmu. Semoga kamu suka yaaa sayangku ♡",
+
+      // Isi surat utama
+      letterGreeting: "Untuk Yaya,",
+      letterParagraphs: [
+        "Haiii sayaaanngg, udah dibuka suratnya kan. Wawah masih inget yaya suka surat, sebelumnya selamat ulang tahun yang ke-20 yaaa duniaku, semoga di umur yang baru ini, hal yang ketunda sebelumnya biar cepet tercapai yah sayangku dan yang paling penting sehat selalu dan udah tentu doa terbaik untukmu sayangku. Astungkaraaaa",
+        "Makasih ya yaya udah hadir di hidup wawah, bikin dunia wawah yang awalnya monokrom ini tersapu rona hangat. Dari obrolan receh sampai momen kecil yang mungkin yaya lupa, wawah masih inget.",
+        "Semoga hari-harimu selalu lembut, dan tiap kali yaya lihat kado kecil ini, yaya harus tau kalau ada seseorang yang selalu sayang dan bangga sama yaya. I love you..ah kurang dan terlalu biasa ya sayang, ergghghmm. Sayang banget sama yayaaa, sampai rasanya dunia wawah nggak akan pernah lengkap kalau nggak ada yaya di dalamnya."
+      ],
+      letterSign: "— Dari Wawah",
+
+      // Galeri polaroid (taruh file foto di folder yang sama, contoh: "foto1.jpg")
+      memories: [
+        { image: "foto-1-polaroid.jpg", caption: "Momen berkesan", date: "Yang pasti waktu kita di mixue deket Prima Medika" },
+        { image: "foto 2.jpe", caption: "Senyum Yaya waktu Bulan Bahasa Bali", date: "26 Februari 2025" },
+        { image: "foto 3.jpe", objectPosition: "center 88%", caption: "Hari yang nggak bakal ku lupa, pertama kali photobooth", date: "17 Maret 2024" },
+        { image: "foto 4.jpe", caption: "Masih banyak cerita berikutnya", date: "Soon ♡" }
+      ],
+
+      // Penutup & pesan WA otomatis
+      closingTitle: "Ini buket buat kamu, Yaya",
+      closingSubtitle: "Kalau udah selesai, inget kirim balasannya yaa yayaaaa sayaa",
+      waReplyPrefix: "WAWAH! YAYA UDAH BUTAK KADO DIGITALNAAAAAAA!"
+    };
+
+    /* ================= ASET BUNGA SVG INLINE ================= */
+    const FLOWERS = [
+      {
+        id: "rose",
+        name: "Mawar",
+        svg: `
+          <svg viewBox="0 0 100 165" xmlns="http://www.w3.org/2000/svg">
+            <path d="M50 58 Q46 112 50 162" stroke="#628562" stroke-width="5" stroke-linecap="round" fill="none"/>
+            <path d="M48 112 Q24 102 20 88 Q36 86 48 106 Z" fill="#769b75"/>
+            <path d="M50 124 Q74 114 80 100 Q62 98 51 118 Z" fill="#678d67"/>
+            <circle cx="50" cy="48" r="28" fill="#ea8da0"/>
+            <circle cx="38" cy="42" r="18" fill="#e0748b"/>
+            <circle cx="62" cy="42" r="18" fill="#f3a6b6"/>
+            <circle cx="50" cy="36" r="16" fill="#d35f78"/>
+            <path d="M40 44 C40 32, 60 32, 60 44 C60 54, 44 56, 42 46" stroke="#f9cfd8" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+            <circle cx="50" cy="42" r="8" fill="#be4762"/>
+          </svg>`
+      },
+      {
+        id: "tulip",
+        name: "Tulip",
+        svg: `
+          <svg viewBox="0 0 100 165" xmlns="http://www.w3.org/2000/svg">
+            <path d="M50 66 Q53 114 50 162" stroke="#638761" stroke-width="5" stroke-linecap="round" fill="none"/>
+            <path d="M50 144 Q18 116 20 74 Q36 96 49 132 Z" fill="#789f76"/>
+            <path d="M50 66 C26 66 20 42 26 24 C34 32 42 36 50 38 C58 36 66 32 74 24 C80 42 74 66 50 66 Z" fill="#f4b95e"/>
+            <path d="M50 66 C34 62 34 34 50 18 C66 34 66 62 50 66 Z" fill="#f9d47e"/>
+            <path d="M50 64 C44 52 44 36 50 24" stroke="#fff3c9" stroke-width="3" fill="none" stroke-linecap="round" opacity="0.8"/>
+          </svg>`
+      },
+      {
+        id: "daisy",
+        name: "Putih",
+        svg: `
+          <svg viewBox="0 0 100 165" xmlns="http://www.w3.org/2000/svg">
+            <path d="M50 56 Q44 108 50 162" stroke="#688d65" stroke-width="4.5" stroke-linecap="round" fill="none"/>
+            <ellipse cx="50" cy="24" rx="10" ry="20" fill="#fffdf9" stroke="#eadfd8" stroke-width="1"/>
+            <ellipse cx="50" cy="68" rx="10" ry="20" fill="#fffdf9" stroke="#eadfd8" stroke-width="1"/>
+            <ellipse cx="28" cy="46" rx="20" ry="10" fill="#fffdf9" stroke="#eadfd8" stroke-width="1"/>
+            <ellipse cx="72" cy="46" rx="20" ry="10" fill="#fffdf9" stroke="#eadfd8" stroke-width="1"/>
+            <ellipse cx="50" cy="46" rx="10" ry="30" fill="#ffffff" transform="rotate(45 50 46)" stroke="#efe5de" stroke-width="1"/>
+            <ellipse cx="50" cy="46" rx="10" ry="30" fill="#ffffff" transform="rotate(-45 50 46)" stroke="#efe5de" stroke-width="1"/>
+            <circle cx="50" cy="46" r="11" fill="#f2bf52"/>
+            <circle cx="47" cy="43" r="3" fill="#ffe7a6"/>
+          </svg>`
+      },
+      {
+        id: "lavender",
+        name: "Lavender",
+        svg: `
+          <svg viewBox="0 0 100 165" xmlns="http://www.w3.org/2000/svg">
+            <path d="M50 28 Q52 96 50 162" stroke="#6d8f6d" stroke-width="4" stroke-linecap="round" fill="none"/>
+            <ellipse cx="50" cy="22" rx="7" ry="10" fill="#a28cc9"/>
+            <ellipse cx="42" cy="34" rx="8" ry="6" fill="#b4a0d6" transform="rotate(-24 42 34)"/>
+            <ellipse cx="58" cy="34" rx="8" ry="6" fill="#9a82c2" transform="rotate(24 58 34)"/>
+            <ellipse cx="40" cy="48" rx="9" ry="6.5" fill="#9a82c2" transform="rotate(-24 40 48)"/>
+            <ellipse cx="60" cy="48" rx="9" ry="6.5" fill="#b8a5da" transform="rotate(24 60 48)"/>
+            <ellipse cx="40" cy="62" rx="9" ry="6.5" fill="#b8a5da" transform="rotate(-24 40 62)"/>
+            <ellipse cx="60" cy="62" rx="9" ry="6.5" fill="#8f76b9" transform="rotate(24 60 62)"/>
+            <ellipse cx="42" cy="76" rx="8.5" ry="6" fill="#8f76b9" transform="rotate(-20 42 76)"/>
+            <ellipse cx="58" cy="76" rx="8.5" ry="6" fill="#b4a0d6" transform="rotate(20 58 76)"/>
+          </svg>`
+      },
+      {
+        id: "blue",
+        name: "Biru",
+        svg: `
+          <svg viewBox="0 0 100 165" xmlns="http://www.w3.org/2000/svg">
+            <path d="M50 64 Q48 114 50 162" stroke="#638667" stroke-width="4.5" stroke-linecap="round" fill="none"/>
+            <path d="M48 116 Q22 108 18 92 Q36 90 48 108 Z" fill="#739875"/>
+            <circle cx="50" cy="44" r="24" fill="#9cb8df"/>
+            <circle cx="34" cy="42" r="14" fill="#b4cbe9"/>
+            <circle cx="66" cy="42" r="14" fill="#8eaedc"/>
+            <circle cx="42" cy="28" r="13" fill="#c1d5ee"/>
+            <circle cx="58" cy="28" r="13" fill="#9fbce2"/>
+            <circle cx="42" cy="54" r="13" fill="#89a9d7"/>
+            <circle cx="58" cy="54" r="13" fill="#b4cbe9"/>
+            <circle cx="50" cy="40" r="12" fill="#d2e1f5"/>
+            <circle cx="50" cy="40" r="3.5" fill="#fff7c2"/>
+            <circle cx="34" cy="42" r="2.8" fill="#fff7c2"/>
+            <circle cx="66" cy="42" r="2.8" fill="#fff7c2"/>
+          </svg>`
+      },
+      {
+        id: "sunflower",
+        name: "Bunga matahari",
+        svg: `
+          <svg viewBox="0 0 100 165" xmlns="http://www.w3.org/2000/svg">
+            <path d="M50 58 Q48 112 50 162" stroke="#638761" stroke-width="5" stroke-linecap="round" fill="none"/>
+            <path d="M49 120 Q25 105 19 90 Q39 91 49 111 Z" fill="#789f76"/>
+            <path d="M51 136 Q73 119 82 104 Q62 104 51 126 Z" fill="#678d67"/>
+            <g fill="#f4c542">
+              <ellipse cx="50" cy="25" rx="8" ry="19"/>
+              <ellipse cx="50" cy="25" rx="8" ry="19" transform="rotate(30 50 50)"/>
+              <ellipse cx="50" cy="25" rx="8" ry="19" transform="rotate(60 50 50)"/>
+              <ellipse cx="50" cy="25" rx="8" ry="19" transform="rotate(90 50 50)"/>
+              <ellipse cx="50" cy="25" rx="8" ry="19" transform="rotate(120 50 50)"/>
+              <ellipse cx="50" cy="25" rx="8" ry="19" transform="rotate(150 50 50)"/>
+              <ellipse cx="50" cy="25" rx="8" ry="19" transform="rotate(180 50 50)"/>
+              <ellipse cx="50" cy="25" rx="8" ry="19" transform="rotate(210 50 50)"/>
+              <ellipse cx="50" cy="25" rx="8" ry="19" transform="rotate(240 50 50)"/>
+              <ellipse cx="50" cy="25" rx="8" ry="19" transform="rotate(270 50 50)"/>
+              <ellipse cx="50" cy="25" rx="8" ry="19" transform="rotate(300 50 50)"/>
+              <ellipse cx="50" cy="25" rx="8" ry="19" transform="rotate(330 50 50)"/>
+            </g>
+            <circle cx="50" cy="50" r="18" fill="#80502d"/>
+            <circle cx="50" cy="50" r="13" fill="#5f3b27"/>
+            <circle cx="45" cy="45" r="2" fill="#c58b45"/>
+            <circle cx="55" cy="48" r="2" fill="#c58b45"/>
+            <circle cx="48" cy="55" r="2" fill="#c58b45"/>
+            <circle cx="57" cy="56" r="2" fill="#c58b45"/>
+          </svg>`
+      },
+      {
+        id: "lily",
+        name: "Lily",
+        svg: `
+          <svg viewBox="0 0 100 165" xmlns="http://www.w3.org/2000/svg">
+            <path d="M50 72 Q52 116 50 162" stroke="#638761" stroke-width="5" stroke-linecap="round" fill="none"/>
+            <path d="M49 124 Q24 108 19 92 Q39 94 49 115 Z" fill="#789f76"/>
+            <path d="M51 140 Q73 122 82 106 Q62 107 51 129 Z" fill="#678d67"/>
+            <g fill="#fff4f5" stroke="#e9a1b3" stroke-width="1.5">
+              <path d="M50 52 C35 38 32 19 50 8 C68 19 65 38 50 52 Z"/>
+              <path d="M50 52 C35 38 32 19 50 8 C68 19 65 38 50 52 Z" transform="rotate(60 50 52)"/>
+              <path d="M50 52 C35 38 32 19 50 8 C68 19 65 38 50 52 Z" transform="rotate(120 50 52)"/>
+              <path d="M50 52 C35 38 32 19 50 8 C68 19 65 38 50 52 Z" transform="rotate(180 50 52)"/>
+              <path d="M50 52 C35 38 32 19 50 8 C68 19 65 38 50 52 Z" transform="rotate(240 50 52)"/>
+              <path d="M50 52 C35 38 32 19 50 8 C68 19 65 38 50 52 Z" transform="rotate(300 50 52)"/>
+            </g>
+            <path d="M48 51 L39 33 M50 51 L50 30 M52 51 L61 33" stroke="#d7a24a" stroke-width="2" stroke-linecap="round"/>
+            <circle cx="39" cy="33" r="2.5" fill="#c97845"/>
+            <circle cx="50" cy="30" r="2.5" fill="#c97845"/>
+            <circle cx="61" cy="33" r="2.5" fill="#c97845"/>
+            <circle cx="50" cy="50" r="5" fill="#eaa0b1"/>
+          </svg>`
+      },
+      {
+        id: "leaf",
+        name: "Daun",
+        svg: `
+          <svg viewBox="0 0 100 165" xmlns="http://www.w3.org/2000/svg">
+            <path d="M50 18 Q44 92 50 162" stroke="#5b7d63" stroke-width="3.8" stroke-linecap="round" fill="none"/>
+            <ellipse cx="50" cy="18" rx="9" ry="12" fill="#8eb099"/>
+            <ellipse cx="36" cy="36" rx="13" ry="8" fill="#7c9f87" transform="rotate(-28 36 36)"/>
+            <ellipse cx="62" cy="42" rx="13" ry="8" fill="#95b79f" transform="rotate(28 62 42)"/>
+            <ellipse cx="34" cy="60" rx="14" ry="8.5" fill="#95b79f" transform="rotate(-26 34 60)"/>
+            <ellipse cx="62" cy="68" rx="14" ry="8.5" fill="#749780" transform="rotate(24 62 68)"/>
+            <ellipse cx="36" cy="86" rx="13" ry="8" fill="#749780" transform="rotate(-22 36 86)"/>
+            <ellipse cx="62" cy="94" rx="12" ry="7.5" fill="#8eb099" transform="rotate(22 62 94)"/>
+          </svg>`
+      }
+    ];
+
+    const WRAP_THEMES = [
+      { id: "kraft", outer: "#d9b99b", inner: "#edd5be", ribbon: "#c95b72" },
+      { id: "blush", outer: "#ebc4cb", inner: "#f8dfe3", ribbon: "#b84f65" },
+      { id: "sage",  outer: "#b7c9ba", inner: "#d7e3d8", ribbon: "#c95b72" },
+      { id: "cream", outer: "#e3d6c4", inner: "#f6efe5", ribbon: "#9a7158" }
+    ];
+
+    const STEP_NAMES = ["Kunci", "Mekar", "Surat", "Kenangan", "Buket", "Selesai"];
+
+    /* ================= STATE ================= */
+    let currentScene = 0;
+    let enteredPin = "";
+    let envelopeOpened = false;
+    let bouquetItems = [];
+    let selectedFlowerId = null;
+    let nextFlowerUid = 1;
+    let topZ = 10;
+    let activeTheme = WRAP_THEMES[0];
+    let isPlaying = false;
+
+    const audioEl = document.getElementById("bg-music");
+    const musicBtn = document.getElementById("music-btn");
+
+    /* ================= HELPERS ================= */
+    function esc(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    let toastTimer;
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove("show"), 2600);
+    }
+
+    /* ================= INISIALISASI ================= */
+    function init() {
+      // Kelopak latar belakang
+      const bg = document.getElementById("petals-bg");
+      for (let i = 0; i < 14; i++) {
+        const p = document.createElement("span");
+        p.className = "bg-petal";
+        p.style.left = Math.random() * 100 + "%";
+        p.style.animationDuration = (9 + Math.random() * 8) + "s";
+        p.style.animationDelay = (-Math.random() * 14) + "s";
+        p.style.transform = `scale(${0.6 + Math.random() * 0.7})`;
+        bg.appendChild(p);
+      }
+
+      // Isi teks dari CONFIG
+      document.getElementById("lock-title").textContent = "Untuk " + CONFIG.recipientName;
+      document.getElementById("pin-hint").textContent = CONFIG.pinHint;
+      document.getElementById("intro-eyebrow").textContent = CONFIG.introEyebrow;
+      document.getElementById("intro-title").textContent = CONFIG.introTitle;
+      document.getElementById("intro-subtitle").textContent = CONFIG.introSubtitle;
+      document.getElementById("letter-greeting").textContent = CONFIG.letterGreeting;
+      document.getElementById("letter-sign").textContent = CONFIG.letterSign;
+      document.getElementById("closing-title").textContent = CONFIG.closingTitle;
+      document.getElementById("closing-subtitle").textContent = CONFIG.closingSubtitle;
+      document.getElementById("letter-text").innerHTML = CONFIG.letterParagraphs
+        .map(t => `<p>${esc(t)}</p>`).join("");
+
+      if (CONFIG.musicFile) {
+        audioEl.src = CONFIG.musicFile;
+      }
+
+      buildStepDots();
+      buildPolaroids();
+      buildBouquetControls();
+      bindLockKeypad();
+      bindEnvelope();
+    }
+
+    function buildStepDots() {
+      const wrap = document.getElementById("step-dots");
+      wrap.innerHTML = "";
+      for (let i = 1; i <= 5; i++) {
+        const d = document.createElement("span");
+        d.className = "step-dot";
+        d.dataset.dot = i;
+        wrap.appendChild(d);
+      }
+    }
+
+    function goScene(idx) {
+      currentScene = idx;
+      document.querySelectorAll(".scene").forEach(s => {
+        s.classList.toggle("active", Number(s.dataset.scene) === idx);
+      });
+
+      const topbar = document.getElementById("topbar");
+      topbar.classList.toggle("visible", idx > 0);
+      document.getElementById("step-label").textContent = STEP_NAMES[idx] || "";
+
+      document.querySelectorAll(".step-dot").forEach(dot => {
+        const n = Number(dot.dataset.dot);
+        dot.classList.toggle("active", n === idx);
+        dot.classList.toggle("done", n < idx);
+      });
+
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    /* ================= MUSIK ================= */
+    function tryPlayMusic() {
+      if (!CONFIG.musicFile) return;
+      audioEl.play().then(() => {
+        isPlaying = true;
+        musicBtn.classList.add("playing");
+      }).catch(() => {});
+    }
+
+    musicBtn.addEventListener("click", () => {
+      if (CONFIG.musicUrl) {
+        window.open(CONFIG.musicUrl, "_blank", "noopener");
+        return;
+      }
+      if (!CONFIG.musicFile) {
+        showToast("Tautan lagu belum disetel.");
+        return;
+      }
+      if (isPlaying) {
+        audioEl.pause();
+        isPlaying = false;
+        musicBtn.classList.remove("playing");
+      } else {
+        audioEl.play().then(() => {
+          isPlaying = true;
+          musicBtn.classList.add("playing");
+        }).catch(() => showToast("Gagal memutar audio — cek nama filenya"));
+      }
+    });
+
+    /* ================= SCENE 0: PIN ================= */
+    function bindLockKeypad() {
+      document.getElementById("keypad").addEventListener("click", e => {
+        const btn = e.target.closest(".key-btn");
+        if (!btn) return;
+        handlePinKey(btn.dataset.key);
+      });
+
+      // Biar bisa ketik pakai keyboard juga pas ngetes di laptop
+      document.addEventListener("keydown", e => {
+        if (currentScene !== 0) return;
+        if (/^[0-9]$/.test(e.key)) handlePinKey(e.key);
+        if (e.key === "Backspace") handlePinKey("back");
+        if (e.key === "Escape") handlePinKey("clear");
+      });
+    }
+
+    function handlePinKey(key) {
+      const hint = document.getElementById("pin-hint");
+      if (key === "clear") enteredPin = "";
+      else if (key === "back") enteredPin = enteredPin.slice(0, -1);
+      else if (enteredPin.length < CONFIG.pin.length) enteredPin += key;
+
+      updatePinDots();
+
+      if (enteredPin.length === CONFIG.pin.length) {
+        if (enteredPin === CONFIG.pin) {
+          hint.classList.remove("error");
+          hint.textContent = "Terbuka! ♡";
+          tryPlayMusic();
+          setTimeout(() => goScene(1), 320);
+        } else {
+          const dotsWrap = document.getElementById("pin-dots");
+          dotsWrap.classList.remove("shake");
+          void dotsWrap.offsetWidth;
+          dotsWrap.classList.add("shake");
+          hint.classList.add("error");
+          hint.textContent = "Kodenya belum pas, coba lagi ya";
+          setTimeout(() => {
+            enteredPin = "";
+            updatePinDots();
+          }, 420);
+        }
+      }
+    }
+
+    function updatePinDots() {
+      document.querySelectorAll("#pin-dots .pin-dot").forEach((dot, i) => {
+        dot.classList.toggle("filled", i < enteredPin.length);
+      });
+    }
+
+    /* ================= SCENE 2: AMPLOP ================= */
+    function bindEnvelope() {
+      const env = document.getElementById("envelope");
+      const open = () => {
+        if (envelopeOpened) return;
+        envelopeOpened = true;
+        env.classList.add("open");
+        document.getElementById("env-hint").textContent = "Suratnya terbuka...";
+        setTimeout(() => {
+          document.getElementById("envelope-wrap").style.display = "none";
+          document.getElementById("env-hint").style.display = "none";
+          document.getElementById("letter-box").classList.add("show");
+          document.getElementById("to-gallery-btn").style.display = "inline-flex";
+        }, 780);
+      };
+      env.addEventListener("click", open);
+      env.addEventListener("keydown", e => {
+        if (e.key === "Enter" || e.key === " ") open();
+      });
+    }
+
+    /* ================= SCENE 3: POLAROID ================= */
+    function mediaPlaceholderHTML(idx) {
+      return `
+        <div class="photo-placeholder">
+          <span>✿</span>
+          Foto ${idx + 1}<br/>(isi di CONFIG)
+        </div>`;
+    }
+
+    function showMediaPlaceholder(img, idx) {
+      img.parentElement.innerHTML = mediaPlaceholderHTML(idx);
+    }
+
+    function renderMediaHTML(mem, idx) {
+      if (!mem.image) return mediaPlaceholderHTML(idx);
+      return `<img src="${esc(mem.image)}" alt="${esc(mem.caption)}" style="object-position: ${esc(mem.objectPosition || "center")}" onerror="showMediaPlaceholder(this, ${idx})" />`;
+    }
+
+    function buildPolaroids() {
+      const grid = document.getElementById("polaroid-grid");
+      grid.innerHTML = CONFIG.memories.map((mem, idx) => `
+        <div class="polaroid" onclick="openLightbox(${idx})">
+          <div class="polaroid-photo">${renderMediaHTML(mem, idx)}</div>
+          <div class="polaroid-cap">${esc(mem.caption)}</div>
+          <div class="polaroid-date">${esc(mem.date)}</div>
+        </div>
+      `).join("");
+    }
+
+    function openLightbox(idx) {
+      const mem = CONFIG.memories[idx];
+      document.getElementById("lb-media").innerHTML = renderMediaHTML(mem, idx);
+      document.getElementById("lb-cap").textContent = mem.caption;
+      document.getElementById("lb-date").textContent = mem.date;
+      document.getElementById("lightbox").classList.add("open");
+    }
+
+    function closeLightbox() {
+      document.getElementById("lightbox").classList.remove("open");
+    }
+
+    /* ================= SCENE 4: RANGKAI BUKET ================= */
+    function buildBouquetControls() {
+      // Warna kertas pembungkus
+      const swatchGroup = document.getElementById("swatch-group");
+      swatchGroup.innerHTML = WRAP_THEMES.map((t, i) => `
+        <button class="swatch ${i === 0 ? "active" : ""}" type="button"
+          style="background:${t.outer}" title="${t.id}"
+          onclick="setWrapTheme('${t.id}', this)"></button>
+      `).join("");
+
+      // Pilihan bunga
+      const tray = document.getElementById("flower-tray");
+      tray.innerHTML = FLOWERS.map(f => `
+        <button class="tray-item" type="button" onclick="addFlower('${f.id}')">
+          ${f.svg}
+          <span>${f.name}</span>
+        </button>
+      `).join("");
+
+      addFlower("sunflower");
+      addFlower("lily");
+
+      // Ketuk area kosong untuk batal pilih bunga
+      document.getElementById("bouquet-stage").addEventListener("pointerdown", e => {
+        if (!e.target.closest(".placed-flower")) {
+          selectFlower(null);
+        }
+      });
+    }
+
+    function setWrapTheme(id, btn) {
+      const found = WRAP_THEMES.find(t => t.id === id);
+      if (!found) return;
+      activeTheme = found;
+      const apply = el => {
+        el.style.setProperty("--wrap-outer", found.outer);
+        el.style.setProperty("--wrap-inner", found.inner);
+        el.style.setProperty("--ribbon", found.ribbon);
+      };
+      apply(document.getElementById("bouquet-stage"));
+      apply(document.getElementById("final-bouquet-stage"));
+      document.querySelectorAll(".swatch").forEach(s => s.classList.remove("active"));
+      if (btn) btn.classList.add("active");
+    }
+
+    function addFlower(flowerId) {
+      const def = FLOWERS.find(f => f.id === flowerId);
+      if (!def) return;
+
+      const count = bouquetItems.length;
+      const spreadX = 50 + (Math.random() * 34 - 17);
+      const spreadY = 44 + (Math.random() * 14 - 7);
+      const rot = Math.round(Math.random() * 42 - 21);
+
+      const item = {
+        uid: nextFlowerUid++,
+        type: def.id,
+        x: Math.max(24, Math.min(76, spreadX)),
+        y: Math.max(32, Math.min(55, spreadY)),
+        rot,
+        scale: count % 3 === 0 ? 1.04 : 0.96,
+        z: ++topZ
+      };
+
+      bouquetItems.push(item);
+      mountFlowerEl(item, def.svg);
+      selectFlower(item.uid);
+      updateBouquetMeta();
+    }
+
+    function mountFlowerEl(item, svgMarkup) {
+      const layer = document.getElementById("bouquet-flowers");
+      const el = document.createElement("div");
+      el.className = "placed-flower";
+      el.dataset.uid = item.uid;
+      el.innerHTML = svgMarkup;
+      applyFlowerTransform(el, item);
+
+      // Drag smooth pakai Pointer Events (nyaman di layar HP maupun mouse)
+      let dragging = false;
+      let startX = 0, startY = 0;
+      let origX = 0, origY = 0;
+      let stageRect = null;
+
+      el.addEventListener("pointerdown", e => {
+        e.preventDefault();
+        e.stopPropagation();
+        selectFlower(item.uid);
+        item.z = ++topZ;
+        el.style.zIndex = item.z;
+
+        stageRect = document.getElementById("bouquet-stage").getBoundingClientRect();
+        dragging = true;
+        startX = e.clientX;
+        startY = e.clientY;
+        origX = item.x;
+        origY = item.y;
+        el.setPointerCapture(e.pointerId);
+      });
+
+      el.addEventListener("pointermove", e => {
+        if (!dragging || !stageRect) return;
+        const dxPct = ((e.clientX - startX) / stageRect.width) * 100;
+        const dyPct = ((e.clientY - startY) / stageRect.height) * 100;
+        item.x = Math.max(10, Math.min(90, origX + dxPct));
+        item.y = Math.max(12, Math.min(72, origY + dyPct));
+        applyFlowerTransform(el, item);
+      });
+
+      const stopDrag = e => {
+        if (!dragging) return;
+        dragging = false;
+        try { el.releasePointerCapture(e.pointerId); } catch (_) {}
+      };
+      el.addEventListener("pointerup", stopDrag);
+      el.addEventListener("pointercancel", stopDrag);
+
+      layer.appendChild(el);
+    }
+
+    function applyFlowerTransform(el, item) {
+      el.style.left = item.x + "%";
+      el.style.top = item.y + "%";
+      el.style.zIndex = item.z;
+      el.style.transform = `translate(-50%, -50%) rotate(${item.rot}deg) scale(${item.scale})`;
+    }
+
+    function selectFlower(uid) {
+      selectedFlowerId = uid;
+      document.querySelectorAll("#bouquet-flowers .placed-flower").forEach(el => {
+        el.classList.toggle("selected", Number(el.dataset.uid) === uid);
+      });
+      document.getElementById("flower-tools").classList.toggle("active", uid !== null);
+    }
+
+    function getSelectedItem() {
+      return bouquetItems.find(i => i.uid === selectedFlowerId) || null;
+    }
+
+    function rotateSelected(delta) {
+      const item = getSelectedItem();
+      if (!item) return;
+      item.rot += delta;
+      const el = document.querySelector(`#bouquet-flowers .placed-flower[data-uid="${item.uid}"]`);
+      if (el) applyFlowerTransform(el, item);
+    }
+
+    function scaleSelected(delta) {
+      const item = getSelectedItem();
+      if (!item) return;
+      item.scale = Math.max(0.65, Math.min(1.45, Number((item.scale + delta).toFixed(2))));
+      const el = document.querySelector(`#bouquet-flowers .placed-flower[data-uid="${item.uid}"]`);
+      if (el) applyFlowerTransform(el, item);
+    }
+
+    function deleteSelected() {
+      const item = getSelectedItem();
+      if (!item) return;
+      bouquetItems = bouquetItems.filter(i => i.uid !== item.uid);
+      const el = document.querySelector(`#bouquet-flowers .placed-flower[data-uid="${item.uid}"]`);
+      if (el) el.remove();
+      selectFlower(null);
+      updateBouquetMeta();
+    }
+
+    function resetBouquet() {
+      bouquetItems = [];
+      document.getElementById("bouquet-flowers").innerHTML = "";
+      selectFlower(null);
+      updateBouquetMeta();
+    }
+
+    function updateBouquetMeta() {
+      const n = bouquetItems.length;
+      document.getElementById("flower-count").textContent = n + " tangkai";
+      document.getElementById("bouquet-empty-hint").classList.toggle("hidden", n > 0);
+    }
+
+    function finishBouquet() {
+      // Salin hasil buket yang dirangkai Yaya ke kartu penutup
+      const target = document.getElementById("final-bouquet-flowers");
+      target.innerHTML = "";
+      const previewStage = document.getElementById("final-bouquet-stage");
+      previewStage.style.setProperty("--wrap-outer", activeTheme.outer);
+      previewStage.style.setProperty("--wrap-inner", activeTheme.inner);
+      previewStage.style.setProperty("--ribbon", activeTheme.ribbon);
+
+      const itemsToShow = bouquetItems.length > 0
+        ? bouquetItems
+        : [
+            { type: "rose", x: 50, y: 42, rot: 0, scale: 1.05, z: 12 },
+            { type: "tulip", x: 35, y: 46, rot: -18, scale: 0.96, z: 10 },
+            { type: "daisy", x: 65, y: 47, rot: 16, scale: 0.96, z: 11 },
+            { type: "leaf", x: 28, y: 50, rot: -26, scale: 0.95, z: 8 },
+            { type: "lavender", x: 72, y: 45, rot: 22, scale: 0.96, z: 9 }
+          ];
+
+      itemsToShow.forEach(item => {
+        const def = FLOWERS.find(f => f.id === item.type);
+        if (!def) return;
+        const el = document.createElement("div");
+        el.className = "placed-flower";
+        el.innerHTML = def.svg;
+        applyFlowerTransform(el, item);
+        target.appendChild(el);
+      });
+
+      goScene(5);
+    }
+
+    /* ================= SCENE 5: KIRIM WHATSAPP ================= */
+    function sendWhatsApp() {
+      const reply = document.getElementById("reply-input").value.trim()
+        || "Makasih banyak ya kadonya, suka banget! ♡";
+      const countText = bouquetItems.length > 0
+        ? ` (Aku rangkai ${bouquetItems.length} tangkai bunga!)`
+        : "";
+      const fullMsg = CONFIG.waReplyPrefix + reply + countText;
+      const url = `https://wa.me/${CONFIG.waNumber}?text=${encodeURIComponent(fullMsg)}`;
+      window.open(url, "_blank", "noopener");
+    }
+
+    init();
+  </script>
+</body>
+</html>
