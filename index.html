@@ -1192,8 +1192,8 @@
 
         <label class="reply-label" for="reply-input">Balas Wawah kalau kamu mau ♡</label>
         <textarea class="reply-area" id="reply-input" placeholder="Bagian favoritku dari kado ini..."></textarea>
-        <p class="reply-hint" id="reply-hint">JPG buket akan diunduh, lalu chat WhatsApp Wawah dibuka langsung dengan template. Lampirkan JPG sebelum mengirim.</p>
-        <button class="btn btn-primary" id="whatsapp-button" type="button" onclick="sendWhatsApp()">Buka WA Wawah & siapkan JPG 💌</button>
+        <p class="reply-hint" id="reply-hint">JPG buket dan template balasan akan disiapkan untuk dibagikan bersama.</p>
+        <button class="btn btn-primary" id="whatsapp-button" type="button" onclick="sendWhatsApp()">Bagikan buket & balasan 💌</button>
         <div class="small-note" onclick="goScene(1)">Buka ulang dari awal</div>
       </div>
     </section>
@@ -1988,8 +1988,16 @@
       hint.textContent = "Sebentar ya, buketmu sedang disiapkan sebagai JPG.";
       try {
         bouquetJpegBlob = await createBouquetJpeg();
-        hint.textContent = "JPG buket akan diunduh, lalu chat WhatsApp Wawah dibuka langsung dengan template. Lampirkan JPG sebelum mengirim.";
-        button.textContent = "Buka WA Wawah & siapkan JPG 💌";
+        const canShareFile = typeof File !== "undefined"
+          && typeof navigator.share === "function"
+          && typeof navigator.canShare === "function"
+          && navigator.canShare({
+            files: [new File([bouquetJpegBlob], "buket-yaya.jpg", { type: "image/jpeg" })]
+          });
+        hint.textContent = canShareFile
+          ? "JPG dan template balasan akan dibagikan bersama. Pilih WhatsApp dan chat penerimanya."
+          : "JPG akan diunduh dan chat WhatsApp Wawah dibuka dengan template. Lampirkan JPG itu sebelum mengirim.";
+        button.textContent = "Bagikan buket & balasan 💌";
       } catch (error) {
         console.error("Gagal menyiapkan JPG buket:", error);
         hint.textContent = "JPG belum berhasil disiapkan. Tekan tombol untuk mencoba lagi.";
@@ -2014,6 +2022,25 @@
         : "";
       const fullMsg = `${CONFIG.waReplyPrefix}\n\n${reply}${countText}`;
       const url = `https://wa.me/${CONFIG.waNumber}?text=${encodeURIComponent(fullMsg)}`;
+
+      const canShareFile = typeof File !== "undefined"
+        && typeof navigator.share === "function"
+        && typeof navigator.canShare === "function"
+        && navigator.canShare({
+          files: [new File([bouquetJpegBlob], "buket-yaya.jpg", { type: "image/jpeg" })]
+        });
+
+      if (canShareFile) {
+        const file = new File([bouquetJpegBlob], "buket-yaya.jpg", { type: "image/jpeg" });
+        navigator.share({ files: [file], text: fullMsg, title: CONFIG.closingTitle })
+          .catch(error => {
+            if (error.name !== "AbortError") {
+              console.error("Gagal membagikan buket:", error);
+              showToast("Buket belum berhasil dibagikan. Coba lagi ya.");
+            }
+          });
+        return;
+      }
 
       const downloadUrl = URL.createObjectURL(bouquetJpegBlob);
       const downloadLink = document.createElement("a");
