@@ -835,6 +835,12 @@
       pointer-events: none;
     }
 
+    .edit-bouquet-btn {
+      max-width: 240px;
+      margin: 0 auto 12px;
+      padding: 10px 16px;
+    }
+
     .scene.active .final-bouquet-preview {
       animation: bouquetReveal 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.2s both;
     }
@@ -1106,7 +1112,7 @@
       <div class="card bouquet-card">
         <div class="eyebrow">Buket rangkaianmu</div>
         <h2 style="font-size:27px;">Rangkai bunga sendiri, yuk</h2>
-        <p class="subtitle" style="margin-bottom:8px;">Ketuk bunga di bawah untuk menaruhnya, lalu geser pakai jari untuk atur posisinya.</p>
+        <p class="subtitle" style="margin-bottom:8px;">Ketuk bunga di bawah untuk menaruhnya, lalu geser pakai jari untuk atur posisinya. Rangkaianmu tersimpan otomatis di perangkat ini.</p>
 
         <div class="wrap-swatches">
           <span>Warna kertas buket:</span>
@@ -1190,6 +1196,7 @@
           </svg>
         </div>
 
+        <button class="btn btn-soft edit-bouquet-btn" type="button" onclick="editBouquet()">← Edit buket</button>
         <label class="reply-label" for="reply-input">Balas Wawah kalau kamu mau ♡</label>
         <textarea class="reply-area" id="reply-input" placeholder="Bagian favoritku dari kado ini..."></textarea>
         <p class="reply-hint" id="reply-hint">JPG buket dan template balasan akan disiapkan untuk dibagikan bersama.</p>
@@ -1431,9 +1438,12 @@
     let nextFlowerUid = 1;
     let topZ = 10;
     let activeTheme = WRAP_THEMES[0];
+    const BOUQUET_DRAFT_KEY = "yaya-birthday-bouquet-v1";
+    let bouquetStorageWarningShown = false;
     let finalBouquetItems = [];
     let bouquetJpegBlob = null;
     let isPreparingBouquet = false;
+    let bouquetPreparationId = 0;
     let isPlaying = false;
 
     const audioEl = document.getElementById("bg-music");
@@ -1455,6 +1465,76 @@
       el.classList.add("show");
       clearTimeout(toastTimer);
       toastTimer = setTimeout(() => el.classList.remove("show"), 2600);
+    }
+
+    function saveBouquetDraft() {
+      try {
+        window.localStorage.setItem(BOUQUET_DRAFT_KEY, JSON.stringify({
+          version: 1,
+          themeId: activeTheme.id,
+          items: bouquetItems.map(item => ({
+            uid: item.uid,
+            type: item.type,
+            x: item.x,
+            y: item.y,
+            rot: item.rot,
+            scale: item.scale,
+            z: item.z
+          }))
+        }));
+      } catch (error) {
+        console.error("Gagal menyimpan rancangan buket:", error);
+        if (!bouquetStorageWarningShown) {
+          showToast("Penyimpanan otomatis tidak tersedia di browser ini.");
+          bouquetStorageWarningShown = true;
+        }
+      }
+    }
+
+    function restoreBouquetDraft() {
+      let draft;
+      try {
+        const saved = window.localStorage.getItem(BOUQUET_DRAFT_KEY);
+        if (!saved) return false;
+        draft = JSON.parse(saved);
+      } catch (error) {
+        console.error("Gagal membaca rancangan buket tersimpan:", error);
+        showToast("Rancangan buket tersimpan tidak bisa dibaca.");
+        return false;
+      }
+
+      const theme = WRAP_THEMES.find(item => item.id === draft?.themeId);
+      const validItems = Array.isArray(draft?.items) && draft.items.every(item =>
+        item
+        && Number.isInteger(item.uid)
+        && item.uid > 0
+        && FLOWERS.some(flower => flower.id === item.type)
+        && [item.x, item.y, item.rot, item.scale, item.z].every(value =>
+          typeof value === "number" && Number.isFinite(value))
+        && item.x >= 10 && item.x <= 90
+        && item.y >= 12 && item.y <= 72
+        && item.scale >= 0.65 && item.scale <= 1.45
+        && item.z > 0
+      );
+      const uniqueIds = validItems && new Set(draft.items.map(item => item.uid)).size === draft.items.length;
+      if (draft?.version !== 1 || !theme || !validItems || !uniqueIds) {
+        console.error("Rancangan buket tersimpan memiliki format yang tidak valid.");
+        showToast("Rancangan buket tersimpan tidak valid. Mulai buket baru ya.");
+        return false;
+      }
+
+      bouquetItems = draft.items.map(item => ({ ...item }));
+      nextFlowerUid = Math.max(0, ...bouquetItems.map(item => item.uid)) + 1;
+      topZ = Math.max(10, ...bouquetItems.map(item => item.z));
+      setWrapTheme(theme.id);
+      bouquetItems.forEach(item => {
+        const flower = FLOWERS.find(definition => definition.id === item.type);
+        mountFlowerEl(item, flower.svg);
+      });
+      selectFlower(null);
+      updateBouquetMeta();
+      showToast("Rancangan buketmu dipulihkan ♡");
+      return true;
     }
 
     /* ================= INISIALISASI ================= */
@@ -1689,8 +1769,10 @@
         </button>
       `).join("");
 
-      addFlower("sunflower");
-      addFlower("lily");
+      if (!restoreBouquetDraft()) {
+        addFlower("sunflower");
+        addFlower("lily");
+      }
 
       // Ketuk area kosong untuk batal pilih bunga
       document.getElementById("bouquet-stage").addEventListener("pointerdown", e => {
@@ -1713,6 +1795,7 @@
       apply(document.getElementById("final-bouquet-stage"));
       document.querySelectorAll(".swatch").forEach(s => s.classList.remove("active"));
       if (btn) btn.classList.add("active");
+      saveBouquetDraft();
     }
 
     function addFlower(flowerId) {
@@ -1738,6 +1821,7 @@
       mountFlowerEl(item, def.svg);
       selectFlower(item.uid);
       updateBouquetMeta();
+      saveBouquetDraft();
     }
 
     function mountFlowerEl(item, svgMarkup) {
@@ -1783,6 +1867,7 @@
         if (!dragging) return;
         dragging = false;
         try { el.releasePointerCapture(e.pointerId); } catch (_) {}
+        saveBouquetDraft();
       };
       el.addEventListener("pointerup", stopDrag);
       el.addEventListener("pointercancel", stopDrag);
@@ -1815,6 +1900,7 @@
       item.rot += delta;
       const el = document.querySelector(`#bouquet-flowers .placed-flower[data-uid="${item.uid}"]`);
       if (el) applyFlowerTransform(el, item);
+      saveBouquetDraft();
     }
 
     function scaleSelected(delta) {
@@ -1823,6 +1909,7 @@
       item.scale = Math.max(0.65, Math.min(1.45, Number((item.scale + delta).toFixed(2))));
       const el = document.querySelector(`#bouquet-flowers .placed-flower[data-uid="${item.uid}"]`);
       if (el) applyFlowerTransform(el, item);
+      saveBouquetDraft();
     }
 
     function deleteSelected() {
@@ -1833,6 +1920,7 @@
       if (el) el.remove();
       selectFlower(null);
       updateBouquetMeta();
+      saveBouquetDraft();
     }
 
     function resetBouquet() {
@@ -1840,6 +1928,7 @@
       document.getElementById("bouquet-flowers").innerHTML = "";
       selectFlower(null);
       updateBouquetMeta();
+      saveBouquetDraft();
     }
 
     function updateBouquetMeta() {
@@ -1880,6 +1969,12 @@
 
       goScene(5);
       prepareBouquetJpeg();
+    }
+
+    function editBouquet() {
+      bouquetPreparationId++;
+      isPreparingBouquet = false;
+      goScene(4);
     }
 
     /* ================= SCENE 5: KIRIM WHATSAPP ================= */
@@ -1979,6 +2074,7 @@
     }
 
     async function prepareBouquetJpeg() {
+      const preparationId = ++bouquetPreparationId;
       const button = document.getElementById("whatsapp-button");
       const hint = document.getElementById("reply-hint");
       bouquetJpegBlob = null;
@@ -1987,7 +2083,9 @@
       button.textContent = "Menyiapkan JPG buket…";
       hint.textContent = "Sebentar ya, buketmu sedang disiapkan sebagai JPG.";
       try {
-        bouquetJpegBlob = await createBouquetJpeg();
+        const generatedBlob = await createBouquetJpeg();
+        if (preparationId !== bouquetPreparationId) return;
+        bouquetJpegBlob = generatedBlob;
         const canShareFile = typeof File !== "undefined"
           && typeof navigator.share === "function"
           && typeof navigator.canShare === "function"
@@ -1999,12 +2097,15 @@
           : "JPG akan diunduh dan chat WhatsApp Wawah dibuka dengan template. Lampirkan JPG itu sebelum mengirim.";
         button.textContent = "Bagikan buket & balasan 💌";
       } catch (error) {
+        if (preparationId !== bouquetPreparationId) return;
         console.error("Gagal menyiapkan JPG buket:", error);
         hint.textContent = "JPG belum berhasil disiapkan. Tekan tombol untuk mencoba lagi.";
         button.textContent = "Coba siapkan JPG lagi";
       } finally {
-        isPreparingBouquet = false;
-        button.disabled = false;
+        if (preparationId === bouquetPreparationId) {
+          isPreparingBouquet = false;
+          button.disabled = false;
+        }
       }
     }
 
